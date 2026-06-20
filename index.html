@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sunrise">
+<meta name="theme-color" content="#13132b">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Sunrise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night-1:#13132b; --night-2:#22224d; --dusk:#4a3f7a;
+    --dawn-rose:#f4a58f; --dawn-peach:#f9c79d; --noon:#bcd6e8;
+    --cream:#fdf7ef; --card:#ffffff; --gold:#f0c876; --sage:#8fb893;
+    --ink:#23243d; --muted:#7c7d92; --line:#ece4d6;
+    --shadow:0 8px 30px -12px rgba(50,40,70,.28);
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:'Inter',system-ui,sans-serif; color:var(--ink);
+    background:var(--cream); line-height:1.5;
+    -webkit-font-smoothing:antialiased; overscroll-behavior-y:none;
+  }
+  .app{max-width:480px; margin:0 auto; min-height:100%; position:relative;}
+
+  /* ---------- living sky hero ---------- */
+  .sky{
+    position:relative; height:340px; overflow:hidden;
+    border-radius:0 0 32px 32px;
+    transition:background 1.4s ease;
+    display:flex; flex-direction:column; justify-content:flex-end;
+  }
+  .stars{position:absolute; inset:0; opacity:0; transition:opacity 1.4s ease; pointer-events:none;}
+  .star{position:absolute; background:#fff; border-radius:50%; animation:tw 4s ease-in-out infinite;}
+  @keyframes tw{0%,100%{opacity:.25;}50%{opacity:.9;}}
+  .orb{
+    position:absolute; width:74px; height:74px; border-radius:50%;
+    left:50%; top:50%; transform:translate(-50%,-50%);
+    transition:transform 1.6s cubic-bezier(.22,1,.36,1), background 1.4s ease, box-shadow 1.4s ease;
+  }
+  .scrim{position:absolute; inset:0; background:linear-gradient(to top, rgba(20,18,40,.55) 0%, rgba(20,18,40,.12) 38%, transparent 70%);}
+  .hero-content{position:relative; padding:0 24px 26px; color:#fff;}
+  .eyebrow{font-size:13px; letter-spacing:.14em; text-transform:uppercase; opacity:.82; font-weight:500;}
+  .greeting{font-family:'Fraunces',serif; font-weight:500; font-size:30px; line-height:1.15; margin:4px 0 0; letter-spacing:-.01em; text-shadow:0 2px 18px rgba(20,15,40,.35);}
+  .streak-pill{
+    display:inline-flex; align-items:center; gap:7px; margin-top:14px;
+    background:rgba(255,255,255,.16); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.22); padding:7px 13px; border-radius:100px;
+    font-size:13.5px; font-weight:500;
+  }
+  .streak-pill b{font-weight:600;}
+
+  /* ---------- content ---------- */
+  .content{padding:24px 20px 60px;}
+  .section-label{font-size:12px; letter-spacing:.13em; text-transform:uppercase; color:var(--muted); font-weight:600; margin:0 4px 12px;}
+
+  .habit{
+    background:var(--card); border:1px solid var(--line); border-radius:20px;
+    padding:16px 16px 16px 18px; margin-bottom:12px; box-shadow:var(--shadow);
+    display:flex; align-items:center; gap:15px; cursor:pointer;
+    transition:transform .18s ease, border-color .25s ease, background .25s ease;
+    position:relative; overflow:hidden;
+  }
+  .habit:active{transform:scale(.985);}
+  .habit .ic{
+    width:46px; height:46px; flex:0 0 46px; border-radius:14px; display:grid; place-items:center;
+    font-size:23px; transition:transform .3s ease;
+  }
+  .habit-text{flex:1; min-width:0;}
+  .habit-text h3{font-size:16px; font-weight:600; letter-spacing:-.01em;}
+  .habit-text p{font-size:13px; color:var(--muted); margin-top:2px; line-height:1.4;}
+  .check{
+    width:28px; height:28px; flex:0 0 28px; border-radius:50%;
+    border:2px solid var(--line); display:grid; place-items:center;
+    transition:all .25s cubic-bezier(.34,1.56,.64,1);
+  }
+  .check svg{width:15px; height:15px; stroke:#fff; stroke-width:3.5; fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:24; stroke-dashoffset:24; transition:stroke-dashoffset .3s ease .05s;}
+  .habit.done{background:#fbfdfb; border-color:#dcebdd;}
+  .habit.done .check{background:var(--sage); border-color:var(--sage); transform:scale(1.06);}
+  .habit.done .check svg{stroke-dashoffset:0;}
+  .habit.done .ic{transform:scale(1.04);}
+  .habit.done .habit-text h3{color:#4f7a55;}
+
+  /* week strip */
+  .week{display:flex; justify-content:space-between; gap:6px; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:16px 12px; box-shadow:var(--shadow); margin-bottom:8px;}
+  .day{flex:1; text-align:center;}
+  .day .dot{width:26px; height:26px; margin:0 auto 6px; border-radius:50%; border:2px solid var(--line); position:relative; display:grid; place-items:center; font-size:11px; color:var(--muted); font-weight:600;}
+  .day .dot.full{background:var(--gold); border-color:var(--gold); color:#6b4e12;}
+  .day .dot.partial{border-color:var(--gold); color:#9a7420;}
+  .day .dot.today{box-shadow:0 0 0 3px rgba(240,200,118,.32);}
+  .day small{font-size:10px; color:var(--muted); letter-spacing:.04em;}
+
+  /* foldable cards */
+  .fold{background:var(--card); border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow); margin-top:12px; overflow:hidden;}
+  .fold-head{padding:16px 18px; display:flex; align-items:center; justify-content:space-between; cursor:pointer;}
+  .fold-head h3{font-size:15px; font-weight:600;}
+  .fold-head .chev{transition:transform .3s ease; color:var(--muted); font-size:13px;}
+  .fold.open .chev{transform:rotate(180deg);}
+  .fold-body{max-height:0; overflow:hidden; transition:max-height .35s ease;}
+  .fold-inner{padding:0 18px 18px;}
+
+  .rem{display:flex; align-items:flex-start; gap:12px; padding:11px 0; border-top:1px solid var(--line);}
+  .rem .t{font-family:'Fraunces',serif; font-size:18px; font-weight:600; min-width:62px; color:var(--ink);}
+  .rem .d strong{font-size:13.5px; font-weight:600; display:block;}
+  .rem .d span{font-size:12.5px; color:var(--muted);}
+  .hint{font-size:12.5px; color:var(--muted); margin-top:14px; line-height:1.6; padding-top:14px; border-top:1px solid var(--line);}
+
+  .field{margin-top:14px;}
+  .field label{font-size:12.5px; font-weight:600; color:var(--muted); display:block; margin-bottom:6px; letter-spacing:.02em; text-align:center;}
+  .field input{width:100%; font-family:inherit; font-size:16px; text-align:center; color:var(--ink); padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--cream);}
+  .field input::placeholder{text-align:center;}
+  .field input:focus{outline:none; border-color:var(--gold);}
+  .save-btn{width:100%; margin-top:18px; background:var(--ink); color:#fff; border:none; font-family:inherit; font-size:15px; font-weight:600; padding:14px; border-radius:14px; cursor:pointer; transition:transform .15s ease;}
+  .save-btn:active{transform:scale(.98);}
+  .reset-btn{width:100%; margin-top:10px; background:transparent; color:var(--muted); border:none; font-family:inherit; font-size:13px; font-weight:500; padding:10px; cursor:pointer; text-decoration:underline; text-underline-offset:3px;}
+
+  .footnote{text-align:center; font-size:11.5px; color:var(--muted); margin-top:26px; letter-spacing:.02em;}
+
+  /* onboarding */
+  .modal{position:fixed; inset:0; z-index:50; background:rgba(25,20,40,.55); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); display:flex; align-items:flex-end; opacity:0; pointer-events:none; transition:opacity .35s ease;}
+  .modal.show{opacity:1; pointer-events:auto;}
+  .sheet{background:var(--cream); width:100%; max-width:480px; margin:0 auto; border-radius:26px 26px 0 0; padding:28px 20px calc(28px + env(safe-area-inset-bottom)); transform:translateY(20px); transition:transform .4s cubic-bezier(.22,1,.36,1);}
+  .modal.show .sheet{transform:translateY(0);}
+  .sheet h2{font-family:'Fraunces',serif; font-weight:500; font-size:24px; letter-spacing:-.01em; text-align:center;}
+  .sheet p.sub{font-size:14px; color:var(--muted); margin-top:6px; text-align:center;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sky" id="sky">
+    <div class="stars" id="stars"></div>
+    <div class="orb" id="orb"></div>
+    <div class="scrim"></div>
+    <div class="hero-content">
+      <div class="eyebrow" id="dateLabel">—</div>
+      <h1 class="greeting" id="greeting">Hello</h1>
+      <div class="streak-pill" id="streakPill">🔥 <b>0</b>&nbsp;day streak</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <p class="section-label">Today</p>
+    <div id="habits"></div>
+
+    <p class="section-label" style="margin-top:24px;">This week</p>
+    <div class="week" id="week"></div>
+
+    <div class="fold" id="foldReminders">
+      <div class="fold-head" onclick="toggleFold('foldReminders')">
+        <h3>🔔 Want gentle nudges?</h3><span class="chev">▾</span>
+      </div>
+      <div class="fold-body"><div class="fold-inner" id="remBody"></div></div>
+    </div>
+
+    <div class="fold" id="foldSettings">
+      <div class="fold-head" onclick="toggleFold('foldSettings')">
+        <h3>⚙️ Your targets</h3><span class="chev">▾</span>
+      </div>
+      <div class="fold-body"><div class="fold-inner">
+        <div class="field"><label>Your name</label><input id="setName" type="text" placeholder="Your name"></div>
+        <div class="field"><label>Starting wake (now)</label><input id="setStart" type="time"></div>
+        <div class="field"><label>Goal wake</label><input id="setGoal" type="time"></div>
+        <div class="field"><label>Lights out by</label><input id="setBed" type="time"></div>
+        <button class="save-btn" onclick="saveSettings()">Save targets</button>
+        <p class="hint">The wake target eases 15 min earlier each week, from the starting time toward the goal — then holds there.</p>
+        <button class="reset-btn" onclick="resetAll()">Reset &amp; start over</button>
+      </div></div>
+    </div>
+
+    <p class="footnote">You're doing well, princess 🤍</p>
+  </div>
+</div>
+
+<!-- onboarding -->
+<div class="modal" id="onboard">
+  <div class="sheet">
+    <h2 id="obTitle">Hi 🌅</h2>
+    <p class="sub">Four small habits to reset your body clock. Tap each one as you go — no streak pressure, just gentle momentum.</p>
+    <div class="field"><label>What should I call you?</label><input id="obName" type="text" placeholder="Your name"></div>
+    <div class="field"><label>Where you're starting (current wake)</label><input id="obStart" type="time" value="09:00"></div>
+    <div class="field"><label>Goal wake time</label><input id="obGoal" type="time" value="08:00"></div>
+    <div class="field"><label>Lights out by</label><input id="obBed" type="time" value="23:00"></div>
+    <button class="save-btn" onclick="finishOnboard()">Start →</button>
+  </div>
+</div>
+
+<script>
+/* ---------- storage (works deployed via localStorage; falls back to memory in restricted previews) ---------- */
+const mem = {};
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return k in mem ? mem[k] : null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){ mem[k]=v; } }
+};
+
+const STREAK_MIN = 3; // a day "counts" once 3 of 4 are done — momentum over perfection
+const HABITS = [
+  { id:'wake',  icon:'☀️', tint:'#fdeccb', title:()=>`Wake by ${fmt(currentWake())}`,
+    sub:()=> atGoal() ? 'Holding your anchor — same time daily, even weekends.' : `Week ${shiftWeek()}: easing toward ${fmt(settings.wakeGoal)}. Same time daily anchors the rest.` },
+  { id:'light', icon:'🌿', tint:'#e3efe1', title:()=>'Light before phone',          sub:'10 min outside within an hour of waking. Sky beats screen.' },
+  { id:'screens',icon:'🌆', tint:'#e8e3f2', title:t=>`Screens down by ${fmt(windDown(t.bed))}`, sub:'Phone away ~45 min before bed.' },
+  { id:'bed',   icon:'🌙', tint:'#dce4f2', title:t=>`Lights out by ${fmt(t.bed)}`,   sub:'Wind down, get cosy, let yourself drift.' },
+];
+
+let settings = JSON.parse(store.get('sr_settings') || 'null');
+let data = JSON.parse(store.get('sr_data') || '{}');
+
+/* ---------- date helpers ---------- */
+function todayKey(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fmt(hhmm){ if(!hhmm) return '—'; let [h,m]=hhmm.split(':').map(Number); const ap=h<12?'am':'pm'; let hr=h%12; if(hr===0)hr=12; return m===0 ? `${hr}${ap}` : `${hr}:${String(m).padStart(2,'0')}${ap}`; }
+function windDown(bed){ if(!bed) return '22:15'; let [h,m]=bed.split(':').map(Number); let total=h*60+m-45; if(total<0)total+=1440; return String(Math.floor(total/60)%24).padStart(2,'0')+':'+String(total%60).padStart(2,'0'); }
+function toMin(x){ const [h,m]=x.split(':').map(Number); return h*60+m; }
+function toHHMM(m){ m=((m%1440)+1440)%1440; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); }
+function shiftWeek(){ if(!settings||!settings.startDate) return 1; const sd=new Date(settings.startDate+'T00:00:00'); return Math.max(0,Math.floor((Date.now()-sd.getTime())/(7*86400000)))+1; }
+function currentWake(){
+  if(!settings) return '08:00';
+  const start=settings.wakeStart||'09:00', goal=settings.wakeGoal||'08:00';
+  const weeks=shiftWeek()-1; let s=toMin(start), g=toMin(goal), cur;
+  if(s>g) cur=Math.max(g, s-weeks*15);        // pulling earlier, 15 min/week
+  else if(s<g) cur=Math.min(g, s+weeks*15);   // (in case goal is later)
+  else cur=s;
+  return toHHMM(cur);
+}
+function atGoal(){ return currentWake()===(settings.wakeGoal||'08:00'); }
+
+/* ---------- living sky ---------- */
+function paintSky(){
+  const now=new Date(); const h=now.getHours()+now.getMinutes()/60;
+  const sky=document.getElementById('sky'), orb=document.getElementById('orb'), stars=document.getElementById('stars');
+  let g, sun=true, orbColor, orbGlow;
+  if(h>=5 && h<8){            // dawn
+    g='linear-gradient(165deg,#2c2a55 0%,#7a5a86 40%,#f4a58f 78%,#f9c79d 100%)';
+    orbColor='radial-gradient(circle at 35% 35%,#fff5e0,#f7b96a)'; orbGlow='0 0 48px 12px rgba(247,185,106,.55)';
+  } else if(h>=8 && h<11){    // morning
+    g='linear-gradient(165deg,#6f97c4 0%,#a9c6e0 50%,#f4d9b8 100%)';
+    orbColor='radial-gradient(circle at 35% 35%,#fffdf5,#ffd98a)'; orbGlow='0 0 52px 14px rgba(255,217,138,.6)';
+  } else if(h>=11 && h<16){   // day
+    g='linear-gradient(165deg,#5b91c9 0%,#9cc3e6 55%,#cfe4f2 100%)';
+    orbColor='radial-gradient(circle at 35% 35%,#ffffff,#ffe9a8)'; orbGlow='0 0 56px 16px rgba(255,233,168,.55)';
+  } else if(h>=16 && h<19){   // dusk
+    g='linear-gradient(165deg,#34335f 0%,#8a5d83 42%,#e88a6e 76%,#f6b27e 100%)';
+    orbColor='radial-gradient(circle at 35% 35%,#fff0d8,#f08a52)'; orbGlow='0 0 50px 14px rgba(240,138,82,.55)';
+  } else if(h>=19 && h<21.5){ // evening
+    g='linear-gradient(165deg,#16162f 0%,#34315f 55%,#6a4f7e 100%)';
+    sun=false; orbColor='radial-gradient(circle at 38% 32%,#fdfcf4,#cdd2e0)'; orbGlow='0 0 36px 8px rgba(220,224,240,.4)';
+  } else {                    // night
+    g='linear-gradient(165deg,#0d0d22 0%,#16163a 55%,#262456 100%)';
+    sun=false; orbColor='radial-gradient(circle at 38% 32%,#fdfcf4,#c4c9da)'; orbGlow='0 0 40px 9px rgba(210,216,236,.45)';
+  }
+  sky.style.background=g;
+  orb.style.background=orbColor; orb.style.boxShadow=orbGlow;
+  // arc: map 5:00->dawn left, to ~20:00 right for sun; moon spans evening->early morning
+  let frac;
+  if(sun){ frac=Math.min(1,Math.max(0,(h-5)/(20-5))); }
+  else { let nh = h>=19 ? h-19 : h+5; frac=Math.min(1,Math.max(0,nh/(10))); }
+  const x=10+frac*80;                       // 10%..90%
+  const y=78-Math.sin(frac*Math.PI)*60;     // arc height
+  orb.style.left=x+'%'; orb.style.top=y+'%'; orb.style.transform='translate(-50%,-50%)';
+  // stars
+  stars.style.opacity = (!sun) ? '1' : '0';
+  if(!stars.dataset.built){
+    let html=''; for(let i=0;i<46;i++){ const s=Math.random()*2+1; html+=`<span class="star" style="left:${Math.random()*100}%;top:${Math.random()*62}%;width:${s}px;height:${s}px;animation-delay:${Math.random()*4}s"></span>`; }
+    stars.innerHTML=html; stars.dataset.built='1';
+  }
+}
+
+function greetingText(name){
+  const h=new Date().getHours();
+  if(h>=5 && h<11) return `Good morning, ${name}`;
+  if(h>=11 && h<17) return `Hello, ${name}`;
+  if(h>=17 && h<21) return `Good evening, ${name}`;
+  return `Time to wind down, ${name}`;
+}
+
+/* ---------- streaks ---------- */
+function dayComplete(rec){ return rec && dayCount(rec)>=STREAK_MIN; }
+function dayCount(rec){ return rec ? HABITS.filter(h=>rec[h.id]).length : 0; }
+function currentStreak(){
+  let n=0; let d=new Date();
+  // if today not complete, streak can still be the run ending yesterday
+  for(let i=0;i<400;i++){
+    const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    if(dayComplete(data[key])) n++;
+    else if(i===0){ /* today not done yet — keep counting back */ }
+    else break;
+    d.setDate(d.getDate()-1);
+  }
+  return n;
+}
+
+/* ---------- render ---------- */
+function render(){
+  if(!settings){ document.getElementById('onboard').classList.add('show'); return; }
+  const t=settings;
+  // hero
+  const now=new Date();
+  document.getElementById('dateLabel').textContent = now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('greeting').textContent = greetingText(t.name);
+  const streak=currentStreak();
+  document.getElementById('streakPill').innerHTML = streak>0 ? `🔥 <b>${streak}</b>&nbsp;day${streak>1?'s':''} in a row` : `🌱 Let's begin today`;
+  paintSky();
+
+  // habits
+  const key=todayKey(); const rec=data[key]||{};
+  const box=document.getElementById('habits'); box.innerHTML='';
+  HABITS.forEach(hb=>{
+    const done=!!rec[hb.id];
+    const el=document.createElement('div'); el.className='habit'+(done?' done':'');
+    el.innerHTML=`<div class="ic" style="background:${hb.tint}">${hb.icon}</div>
+      <div class="habit-text"><h3>${hb.title(t)}</h3><p>${typeof hb.sub==='function'?hb.sub():hb.sub}</p></div>
+      <div class="check"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6"/></svg></div>`;
+    el.onclick=()=>toggle(hb.id);
+    box.appendChild(el);
+  });
+
+  // week strip
+  const wk=document.getElementById('week'); wk.innerHTML='';
+  for(let i=6;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const c=dayCount(data[key]); const isToday=i===0;
+    let cls='dot'; if(c>=STREAK_MIN)cls+=' full'; else if(c>0)cls+=' partial'; if(isToday)cls+=' today';
+    const lbl=['S','M','T','W','T','F','S'][d.getDay()];
+    wk.innerHTML+=`<div class="day"><div class="${cls}">${c>=STREAK_MIN?(c===4?'✓':'3'):(c>0?c:'')}</div><small>${lbl}</small></div>`;
+  }
+
+  // reminders (optional, self-serve)
+  document.getElementById('remBody').innerHTML=`
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.6">Optional — if you'd like a little help remembering, add these to your phone. ${!atGoal()?`Your wake time this week is <b>${fmt(currentWake())}</b> (easing toward ${fmt(t.wakeGoal)} — pull the alarm 15 min earlier each Sunday).`:''}</p>
+    <div class="rem"><div class="t">${fmt(currentWake())}</div><div class="d"><strong>Wake up ☀️</strong><span>"Up &amp; outside for some light"</span></div></div>
+    <div class="rem"><div class="t">${fmt(windDown(t.bed))}</div><div class="d"><strong>Wind down 🌆</strong><span>"Screens down, start getting cosy"</span></div></div>
+    <div class="rem"><div class="t">${fmt(t.bed)}</div><div class="d"><strong>Lights out 🌙</strong><span>"Phone across the room, time to sleep"</span></div></div>
+    <p class="hint"><b>How to add them:</b><br>• <b>Clock → Alarm</b> for ${fmt(currentWake())}, set Repeat to <i>Every Day</i>.<br>• <b>Reminders app</b> → make a list called "Sleep", add the two evening ones, tap the clock icon → set the time and <i>Repeat Daily</i>.</p>`;
+
+  // settings inputs
+  document.getElementById('setName').value=t.name;
+  document.getElementById('setStart').value=t.wakeStart||'09:00';
+  document.getElementById('setGoal').value=t.wakeGoal||'08:00';
+  document.getElementById('setBed').value=t.bed;
+}
+
+function toggle(id){
+  const key=todayKey(); if(!data[key])data[key]={};
+  data[key][id]=!data[key][id];
+  store.set('sr_data',JSON.stringify(data));
+  // light haptic-ish feedback if supported
+  if(navigator.vibrate && data[key][id]) navigator.vibrate(8);
+  render();
+}
+function toggleFold(id){
+  const f=document.getElementById(id); const body=f.querySelector('.fold-body');
+  if(f.classList.contains('open')){ body.style.maxHeight=null; f.classList.remove('open'); }
+  else { f.classList.add('open'); body.style.maxHeight=body.scrollHeight+'px'; }
+}
+function saveSettings(){
+  settings.name=document.getElementById('setName').value.trim()||settings.name;
+  settings.wakeStart=document.getElementById('setStart').value||settings.wakeStart;
+  settings.wakeGoal=document.getElementById('setGoal').value||settings.wakeGoal;
+  settings.bed=document.getElementById('setBed').value||settings.bed;
+  if(!settings.startDate) settings.startDate=todayKey();
+  store.set('sr_settings',JSON.stringify(settings));
+  render();
+  const f=document.getElementById('foldSettings'); if(f.classList.contains('open')) toggleFold('foldSettings');
+}
+function resetAll(){
+  let ok=true; try{ ok=confirm('Reset everything and start fresh? This clears your name, targets and all tracking.'); }catch(e){ ok=true; }
+  if(!ok) return;
+  try{ localStorage.removeItem('sr_settings'); localStorage.removeItem('sr_data'); }catch(e){}
+  delete mem['sr_settings']; delete mem['sr_data'];
+  settings=null; data={};
+  document.getElementById('obName').value='';
+  const fs=document.getElementById('foldSettings'); if(fs && fs.classList.contains('open')) toggleFold('foldSettings');
+  render(); // render() shows the onboarding sheet when settings is null
+}
+function finishOnboard(){
+  const name=document.getElementById('obName').value.trim()||'princess';
+  settings={ name,
+    wakeStart:document.getElementById('obStart').value||'09:00',
+    wakeGoal:document.getElementById('obGoal').value||'08:00',
+    bed:document.getElementById('obBed').value||'23:00',
+    startDate:todayKey() };
+  store.set('sr_settings',JSON.stringify(settings));
+  document.getElementById('onboard').classList.remove('show');
+  render();
+}
+
+render();
+setInterval(paintSky, 60000); // keep the sky honest as time passes
+</script>
+</body>
+</html>
